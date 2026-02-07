@@ -1,0 +1,49 @@
+flowchart TB
+  subgraph User
+    U[User]
+  end
+
+  subgraph Ingress
+    API[API / Chat UI]
+  end
+
+  subgraph NLU
+    I[Intent Detection]
+    E[Entity Extraction]
+  end
+
+  subgraph DM[Dialogue Manager]
+    R[Route to domain]
+    Q[Ask Clarification]
+  end
+
+  subgraph Connectors
+    Events[Events System]
+    Facilities[Facilities System]
+    Calendar[Calendar/Booking System]
+  end
+
+  subgraph Validator
+    AV[Availability Check]
+    CV[Constraint Validation]
+  end
+
+  subgraph Booking
+    HOLD[Create Provisional Hold]
+    CONF[Require Explicit Confirmation]
+    FINAL[Finalize Booking]
+  end
+
+  U --> API --> I --> R
+  API --> E --> R
+  R -->|events| Events
+  R -->|facilities| Facilities
+  R -->|booking| Events & Facilities & Calendar
+
+  Calendar --> AV --> CV -->|ok| HOLD
+  CV -->|violation| Q --> API
+  HOLD --> CONF --> API
+  API -->|confirm=yes| FINAL --> Calendar
+  FINAL --> API --> U
+
+  style DM fill:#f9f,stroke:#333,stroke-width:1px
